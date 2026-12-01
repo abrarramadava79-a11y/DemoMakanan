@@ -1,0 +1,2397 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dapur Nusantara — Pesan Antar, Admin, Pembukuan & Tracking Kurir</title>
+  <style>
+    :root {
+      --primary: #ea580c;
+      --primary-dark: #c2410c;
+      --primary-light: #fff7ed;
+      --accent-green: #16a34a;
+      --accent-green-light: #dcfce7;
+      --accent-blue: #2563eb;
+      --accent-blue-light: #dbeafe;
+      --accent-purple: #7c3aed;
+      --accent-purple-light: #ede9fe;
+      --bg: #faf7f4;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 56px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      transition: all 0.16s ease;
+    }
+    button:active { transform: scale(0.98); }
+    input, select {
+      font-family: inherit;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus {
+      outline: 2px solid rgba(234, 88, 12, 0.25);
+      border-color: var(--primary);
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 20px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 24px;
+      font-weight: 800;
+      box-shadow: 0 6px 14px rgba(234, 88, 12, 0.28);
+    }
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .brand-name {
+      font-size: 19px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .badge-open {
+      background: var(--accent-green-light);
+      color: var(--accent-green);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .badge-eta {
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .brand-meta {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Role Switcher */
+    .role-switch {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .role-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      background: #f8fafc;
+      color: #334155;
+      border: 1px solid var(--border);
+    }
+    .role-btn:hover { background: #f1f5f9; }
+    .role-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
+    }
+    .pill-count {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+    }
+    .pill-count.green { background: var(--accent-green); }
+    .pill-count.blue { background: var(--accent-blue); }
+    .pill-count.purple { background: var(--accent-purple); }
+
+    /* Sub Action Bar */
+    .subbar {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .subbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      position: relative;
+      box-shadow: var(--shadow);
+    }
+    .icon-btn .dot {
+      position: absolute;
+      top: 7px;
+      right: 8px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+    .btn-track {
+      background: var(--accent-green-light);
+      color: #15803d;
+      border: 1px solid #86efac;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .btn-track:hover { background: #bbf7d0; }
+    .btn-cart {
+      background: var(--primary);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.25);
+    }
+    .btn-cart:hover { background: var(--primary-dark); }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .btn-secondary:hover { background: #f1f5f9; }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    /* Live Order Strip */
+    .order-strip {
+      margin-top: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .order-strip-main {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      min-width: 260px;
+    }
+    .bike-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .order-code {
+      background: #0f172a;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.4px;
+    }
+    .order-status-text {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-left: 6px;
+    }
+    .order-eta-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin-top: 3px;
+    }
+    .order-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .order-strip-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .countdown-box {
+      text-align: right;
+    }
+    .countdown-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
+    .countdown-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .btn-dark {
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .btn-dark:hover { background: #1e293b; }
+
+    /* Hero Banner */
+    .hero-banner {
+      margin-top: 16px;
+      background: linear-gradient(120deg, #ea580c 0%, #f97316 55%, #f59e0b 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 24px 26px;
+      box-shadow: 0 10px 24px rgba(234, 88, 12, 0.22);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .hero-content { max-width: 680px; }
+    .hero-tag {
+      display: inline-block;
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(4px);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .hero-title {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+    .hero-desc {
+      font-size: 13.5px;
+      opacity: 0.96;
+      margin-bottom: 14px;
+    }
+    .promo-code {
+      background: #fff;
+      color: var(--primary-dark);
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-white {
+      background: #fff;
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 12.5px;
+      padding: 8px 14px;
+      border-radius: 10px;
+    }
+    .btn-white:hover { background: #fff7ed; }
+    .hero-payments {
+      font-size: 12px;
+      background: rgba(15, 23, 42, 0.22);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+    .hero-art {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.22);
+      display: grid;
+      place-items: center;
+      font-size: 46px;
+      flex-shrink: 0;
+    }
+
+    /* Ongkir Calculator */
+    .ongkir-card {
+      margin-top: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .ongkir-label-top {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 0.6px;
+    }
+    .ongkir-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .ongkir-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .weather-btn {
+      padding: 8px 12px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #334155;
+    }
+    .weather-btn.active.normal {
+      background: var(--accent-green-light);
+      color: #15803d;
+      border-color: #86efac;
+    }
+    .weather-btn.active.rain {
+      background: var(--accent-blue-light);
+      color: #1d4ed8;
+      border-color: #93c5fd;
+    }
+    .ongkir-result {
+      background: var(--primary-light);
+      border: 1px solid #fed7aa;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      color: #9a3412;
+      font-weight: 700;
+    }
+
+    /* Filter & Search Bar */
+    .filter-bar {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .cat-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .cat-btn {
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--surface);
+      color: #334155;
+      border: 1px solid var(--border);
+    }
+    .cat-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .search-box {
+      position: relative;
+      min-width: 260px;
+      flex: 0 1 320px;
+    }
+    .search-box input {
+      width: 100%;
+      padding-left: 36px;
+      border-radius: 999px;
+    }
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Menu Grid */
+    .menu-grid {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 16px;
+    }
+    .menu-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .menu-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .menu-emoji {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      background: var(--primary-light);
+      display: grid;
+      place-items: center;
+      font-size: 25px;
+      flex-shrink: 0;
+    }
+    .menu-cat-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .menu-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      margin-top: 8px;
+      color: #0f172a;
+    }
+    .menu-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .menu-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .menu-price {
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .menu-stock {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Role Dashboards (Admin, Pembukuan, Driver Toko) */
+    .panel-card {
+      margin-top: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .panel-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .panel-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .kpi-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-top: 4px;
+    }
+    .kpi-note {
+      font-size: 11px;
+      color: var(--accent-green);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: #f8fafc;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .table-wrap { overflow-x: auto; }
+
+    .status-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .st-green { background: var(--accent-green-light); color: #15803d; }
+    .st-blue { background: var(--accent-blue-light); color: #1d4ed8; }
+    .st-orange { background: var(--primary-light); color: #c2410c; }
+    .st-purple { background: var(--accent-purple-light); color: #6d28d9; }
+
+    /* Tracking Box (Pelanggan & Ojol/Driver) */
+    .tracking-split {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .route-map {
+      background: linear-gradient(160deg, #eff6ff 0%, #f0fdf4 100%);
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .route-nodes {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 14px 0;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .progress-track {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 14px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent-green));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .step-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.8);
+      border: 1px solid #e2e8f0;
+    }
+    .step-item.done { border-color: #86efac; background: #f0fdf4; }
+
+    /* Modal / Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff;
+      border-radius: 18px;
+      max-width: 640px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-title { font-size: 17px; font-weight: 800; }
+    .close-x {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      z-index: 1200;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.22s ease;
+      pointer-events: none;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* GoFood / GrabFood Style Motor & Ojol Tracker */
+    .ojol-banner-card {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+    }
+    .ojol-banner-card.gojek-theme {
+      background: linear-gradient(135deg, #065f46 0%, #059669 100%);
+    }
+    .ojol-banner-card.grab-theme {
+      background: linear-gradient(135deg, #064e3b 0%, #16a34a 100%);
+    }
+    .ojol-banner-card.toko-theme {
+      background: linear-gradient(135deg, #9a3412 0%, #ea580c 100%);
+    }
+    .ojol-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .ojol-rider-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .moto-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      display: grid;
+      place-items: center;
+      font-size: 25px;
+      position: relative;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
+    }
+    .moto-live-dot {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #4ade80;
+      border: 2px solid #0f172a;
+      animation: pulseDot 1.4s infinite;
+    }
+    @keyframes pulseDot {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); }
+      70% { transform: scale(1.05); box-shadow: 0 0 0 8px rgba(74, 222, 128, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+    }
+    .ojol-rider-name {
+      font-size: 14.5px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+    .ojol-rider-sub {
+      font-size: 11.5px;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+    .ojol-eta-pill {
+      background: #ffffff;
+      color: #0f172a;
+      padding: 6px 11px;
+      border-radius: 12px;
+      text-align: right;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+    .ojol-eta-pill small {
+      display: block;
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #64748b;
+    }
+    .ojol-eta-pill span {
+      font-size: 13px;
+      color: #ea580c;
+    }
+    .moto-track-wrap {
+      position: relative;
+      margin: 18px 8px 10px;
+      padding-top: 14px;
+    }
+    .moto-track-rail {
+      height: 7px;
+      background: rgba(255, 255, 255, 0.24);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .moto-track-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #fde047 0%, #4ade80 100%);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .moto-mover {
+      position: absolute;
+      top: -6px;
+      transform: translateX(-50%);
+      transition: left 0.35s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .moto-bubble {
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 17px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+      border: 2px solid #facc15;
+    }
+    .moto-endpoints {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.92;
+      margin-top: 8px;
+    }
+    .ojol-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .ojol-chip {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+
+    /* Gojek-Style Live GPS Map with Motor Rider Marker */
+    .gojek-map-box {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      margin-bottom: 12px;
+      background: #e2e8f0;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    }
+    .gojek-map-canvas {
+      position: relative;
+      height: 230px;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.65) 2px, transparent 2px),
+        linear-gradient(rgba(255,255,255,0.65) 2px, transparent 2px),
+        radial-gradient(circle at 22% 72%, #bbf7d0 0%, transparent 32%),
+        radial-gradient(circle at 78% 28%, #bae6fd 0%, transparent 35%),
+        linear-gradient(145deg, #f1f5f9 0%, #e2e8f0 100%);
+      background-size: 46px 46px, 46px 46px, 100% 100%, 100% 100%, 100% 100%;
+      overflow: hidden;
+    }
+    .map-road-h {
+      position: absolute;
+      left: -8%;
+      right: -8%;
+      height: 10px;
+      background: #ffffff;
+      border-top: 1px solid #cbd5e1;
+      border-bottom: 1px solid #cbd5e1;
+      transform: rotate(-7deg);
+    }
+    .map-road-v {
+      position: absolute;
+      top: -8%;
+      bottom: -8%;
+      width: 10px;
+      background: #ffffff;
+      border-left: 1px solid #cbd5e1;
+      border-right: 1px solid #cbd5e1;
+      transform: rotate(9deg);
+    }
+    .map-label-pill {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.92);
+      color: #334155;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      pointer-events: none;
+    }
+    .map-pin-store {
+      position: absolute;
+      left: 14%;
+      top: 72%;
+      transform: translate(-50%, -50%);
+      background: #7e22ce;
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      border: 3px solid #fff;
+      box-shadow: 0 4px 12px rgba(126, 34, 206, 0.35);
+      z-index: 3;
+    }
+    .map-pin-dest {
+      position: absolute;
+      left: 86%;
+      top: 26%;
+      transform: translate(-50%, -50%);
+      background: #ea580c;
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      border: 3px solid #fff;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35);
+      z-index: 3;
+    }
+    .gojek-motor-marker {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      transition: left 0.4s ease, top 0.4s ease;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .gojek-motor-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #16a34a;
+      box-shadow: 0 10px 22px rgba(22, 163, 74, 0.35);
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+    .gojek-motor-badge.toko-ring {
+      border-color: #ea580c;
+      box-shadow: 0 10px 22px rgba(234, 88, 12, 0.35);
+    }
+    .gojek-helmet-icon {
+      font-size: 26px;
+      line-height: 1;
+      transform: translateY(-1px);
+    }
+    .gojek-driver-tag {
+      margin-top: 4px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+    }
+    .gojek-map-footer {
+      padding: 9px 12px;
+      background: #ffffff;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header + Role Switcher -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">DN</div>
+        <div>
+          <div class="brand-title-row">
+            <span class="brand-name">Dapur Nusantara</span>
+            <span class="badge-open">● Buka</span>
+            <span class="badge-eta" id="headerEtaBadge" onclick="openTrackingModal('pelanggan')">Tiba --:--:-- WIB</span>
+          </div>
+          <div class="brand-meta">★ 4.9 (1.420 ulasan) • Estimasi masak 15–20 mnt • Tebet, Jaksel</div>
+        </div>
+      </div>
+
+      <nav class="role-switch" aria-label="Pilih Peran Pengguna">
+        <button class="role-btn active" id="role-pelanggan" onclick="switchRole('pelanggan')">
+          <span>🍽️ Pelanggan</span>
+          <span class="pill-count" id="pelangganOrdersBadge">3</span>
+        </button>
+        <button class="role-btn" id="role-admin" onclick="switchRole('admin')">
+          <span>🛡️ Admin</span>
+          <span class="pill-count blue" id="adminOrdersBadge">4</span>
+        </button>
+        <button class="role-btn" id="role-pembukuan" onclick="switchRole('pembukuan')">
+          <span>📒 Pembukuan</span>
+          <span class="pill-count purple">Pisah</span>
+        </button>
+        <button class="role-btn" id="role-driver" onclick="switchRole('driver')">
+          <span>🛵 Driver Toko & Ojol</span>
+          <span class="pill-count green" id="driverBadge">2</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Sub Action Bar -->
+    <div class="subbar">
+      <div class="subbar-left">
+        <button class="icon-btn" title="Notifikasi" onclick="openNotificationsModal()">
+          🔔 <span class="dot"></span>
+        </button>
+        <button class="btn-track" onclick="openTrackingModal('pelanggan')">
+          📍 Lacak Pesanan <span class="pill-count green" id="trackCountBadge">2</span>
+        </button>
+        <button class="btn-secondary" onclick="openTrackingModal('ojol')">
+          🏍️ Live Tracking Ojol / Kurir
+        </button>
+      </div>
+      <div class="subbar-left">
+        <button class="btn-secondary" onclick="resetDemoData()">↺ Reset Data Dummy</button>
+        <button class="btn-cart" onclick="openCartModal()">
+          🛍️ Keranjang <span class="pill-count" style="background:#fff;color:#ea580c" id="cartCountBadge">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Active Order Countdown Strip -->
+    <section class="order-strip" id="activeOrderStrip">
+      <div class="order-strip-main">
+        <div class="bike-badge">🛵</div>
+        <div>
+          <div>
+            <span class="order-code" id="stripOrderId">ORD-8821</span>
+            <span class="order-status-text" id="stripOrderStatus">Menunggu / Mencari Kurir</span>
+          </div>
+          <div class="order-eta-title" id="stripEtaTime">Perkiraan Tiba: --:--:-- WIB</div>
+          <div class="order-sub" id="stripOrderDesc">Sedang disiapkan oleh Dapur Nusantara • Klik Lacak Pesanan untuk detail tahapan</div>
+        </div>
+      </div>
+      <div class="order-strip-right">
+        <div class="countdown-box">
+          <div class="countdown-label">COUNTDOWN TIBA</div>
+          <div class="countdown-val" id="countdownDisplay">--:--:--</div>
+        </div>
+        <button class="btn-dark" onclick="openTrackingModal('pelanggan')">Detail ETA</button>
+      </div>
+    </section>
+
+    <!-- ROLE VIEW 1: PELANGGAN -->
+    <main id="view-pelanggan">
+      <!-- Promo Banner -->
+      <section class="hero-banner">
+        <div class="hero-content">
+          <div class="hero-tag">🔥 PROMO LANGSUNG DARI DAPUR UMKM • CEK ONGKIR INSTAN</div>
+          <h1 class="hero-title">Masakan Rumahan Autentik, Hemat Ongkir &amp; Tanpa Biaya Aplikasi!</h1>
+          <p class="hero-desc">
+            Pilih pengiriman <strong>Kurir Toko Sendiri</strong> mulai Rp7.000 atau <strong>GoSend / GrabExpress</strong> instan.
+            Gunakan kode promo <span class="promo-code">HEMAT20</span> saat checkout!
+          </p>
+          <div class="hero-actions">
+            <button class="btn-white" onclick="openVoucherModal()">🎟️ Lihat Voucher Promo Tersedia</button>
+            <div class="hero-payments">💳 QRIS • E-Wallet • VA • COD</div>
+          </div>
+        </div>
+        <div class="hero-art">🍲</div>
+      </section>
+
+      <!-- Ongkir Calculator -->
+      <section class="ongkir-card">
+        <div>
+          <div class="ongkir-label-top">KALKULATOR ESTIMASI ONGKIR</div>
+          <div class="ongkir-title">Cek Tarif Pengantaran ke Lokasimu Sebelum Pesan</div>
+        </div>
+        <div class="ongkir-controls">
+          <div class="slider-wrap">
+            <span>📍 Jarak:</span>
+            <input type="range" id="distanceSlider" min="0.5" max="12" step="0.5" value="3.5" oninput="updateOngkirCalc()" />
+            <span id="distanceValue">3.5 km</span>
+          </div>
+          <button class="weather-btn active normal" id="btnWeatherNormal" onclick="setWeather('normal')">☀️ Normal</button>
+          <button class="weather-btn" id="btnWeatherRain" onclick="setWeather('rain')">🌧️ Hujan/Sibuk</button>
+          <div class="ongkir-result" id="ongkirResultBox">
+            Kurir Toko: Rp10.500 • Ojol Instan: Rp15.000
+          </div>
+        </div>
+      </section>
+
+      <!-- Category Tabs + Search -->
+      <div class="filter-bar">
+        <div class="cat-tabs" id="categoryTabs">
+          <button class="cat-btn active" data-cat="Semua Menu" onclick="setCategory('Semua Menu')">Semua Menu</button>
+          <button class="cat-btn" data-cat="Paket Nasi" onclick="setCategory('Paket Nasi')">🍚 Paket Nasi</button>
+          <button class="cat-btn" data-cat="Lauk Pauk" onclick="setCategory('Lauk Pauk')">🍗 Lauk Pauk</button>
+          <button class="cat-btn" data-cat="Camilan" onclick="setCategory('Camilan')">🥟 Camilan</button>
+          <button class="cat-btn" data-cat="Minuman" onclick="setCategory('Minuman')">🧊 Minuman</button>
+        </div>
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="menuSearchInput" placeholder="Cari ayam bakar, rendang, es kopi..." oninput="renderMenu()" />
+        </div>
+      </div>
+
+      <!-- Menu Cards -->
+      <section class="menu-grid" id="menuGrid"></section>
+
+      <!-- Pelanggan Riwayat & Live Tracking Summary -->
+      <section class="panel-card" style="margin-top:22px;">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Riwayat Pesanan Pelanggan &amp; Tracking</h2>
+            <p class="panel-sub">Data dummy akun pelanggan aktif: <strong>Rina Kusuma</strong> (Jl. Tebet Barat Dalam II No. 14)</p>
+          </div>
+          <button class="btn-primary" onclick="openTrackingModal('pelanggan')">Buka Peta &amp; Tahapan Live</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID Pesanan</th>
+                <th>Item</th>
+                <th>Kurir</th>
+                <th>Total Bayar</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="pelangganOrdersTable"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- ROLE VIEW 2: ADMIN -->
+    <section id="view-admin" style="display:none;">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">🛡️ Panel Admin Dapur Nusantara</h2>
+            <p class="panel-sub">Kelola pesanan masuk, tugaskan Kurir Toko atau Ojol (GoSend/GrabExpress), &amp; pantau stok menu</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-secondary" onclick="openAddMenuModal()">+ Tambah Menu Dummy</button>
+            <button class="btn-primary" onclick="dispatchNextOrder()">⚡ Tugaskan Kurir Otomatis</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="adminKpis"></div>
+
+        <h3 style="font-size:15px;font-weight:800;margin-bottom:10px;">Antrean Pesanan Aktif</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Pelanggan</th>
+                <th>Ringkasan Menu</th>
+                <th>Jenis Kurir</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Kontrol Admin</th>
+              </tr>
+            </thead>
+            <tbody id="adminOrdersTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROLE VIEW 3: PEMBUKUAN PISAH -->
+    <section id="view-pembukuan" style="display:none;">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">📒 Pembukuan Terpisah (Dapur/Penjualan vs Kurir &amp; Ongkir)</h2>
+            <p class="panel-sub">Buku kas dipisah tegas agar omzet makanan, HPP bahan, potongan promo, dan kas ongkir/talangan kurir tidak tercampur</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-secondary" id="bookTabAll" onclick="setBookTab('all')">Semua Jurnal</button>
+            <button class="btn-secondary" id="bookTabSales" onclick="setBookTab('penjualan')">🍳 Buku Penjualan &amp; Dapur</button>
+            <button class="btn-secondary" id="bookTabCourier" onclick="setBookTab('kurir')">🛵 Buku Kurir &amp; Ongkir</button>
+            <button class="btn-primary" onclick="addDummyExpense()">+ Catat Pengeluaran Kas</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="pembukuanKpis"></div>
+
+        <div class="tracking-split" style="margin-bottom:18px;">
+          <div class="kpi-box" style="background:#fff7ed;border-color:#fed7aa;">
+            <div class="kpi-label" style="color:#c2410c;">BUKU 1 — PENJUALAN &amp; DAPUR (UMKM)</div>
+            <div style="margin-top:8px;font-size:13px;" id="book1Summary"></div>
+          </div>
+          <div class="kpi-box" style="background:#eff6ff;border-color:#bfdbfe;">
+            <div class="kpi-label" style="color:#1d4ed8;">BUKU 2 — KURIR TOKO, OJOL &amp; ONGKIR</div>
+            <div style="margin-top:8px;font-size:13px;" id="book2Summary"></div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>No. Jurnal</th>
+                <th>Buku Terpisah</th>
+                <th>Keterangan</th>
+                <th>Metode</th>
+                <th>Masuk (Kredit)</th>
+                <th>Keluar (Debit)</th>
+              </tr>
+            </thead>
+            <tbody id="pembukuanTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROLE VIEW 4: DRIVER TOKO & OJOL TRACKING -->
+    <section id="view-driver" style="display:none;">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">🛵 Panel Driver Toko &amp; Live Tracking Ojol</h2>
+            <p class="panel-sub">Update posisi pengiriman Driver Toko maupun pantau/simulasikan pergerakan Ojol (GoSend / GrabExpress)</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="driverSelectOrder" onchange="renderDriverView()"></select>
+            <button class="btn-primary" onclick="advanceDeliveryProgress()">▶ Majukan Posisi Tracking (+25%)</button>
+          </div>
+        </div>
+
+        <div class="tracking-split" id="driverTrackingContent"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL UNIVERSAL -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="closeModalOnBackdrop(event)">
+    <div class="modal-card" id="modalCard">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modalTitle">Judul</h3>
+        <button class="close-x" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    const STORAGE_KEY = "dapur_nusantara_state_v1";
+
+    const DEFAULT_STATE = {
+      role: "pelanggan",
+      category: "Semua Menu",
+      search: "",
+      distanceKm: 3.5,
+      weather: "normal",
+      selectedVoucher: null,
+      bookTab: "all",
+      selectedOrderId: "ORD-8821",
+      etaSecondsLeft: 1620, // 27 menit
+      cart: [
+        { menuId: 1, qty: 1 },
+        { menuId: 5, qty: 1 }
+      ],
+      menus: [
+        { id: 1, name: "Paket Nasi Ayam Bakar Madu", cat: "Paket Nasi", price: 28000, stock: 24, emoji: "🍗", desc: "Nasi hangat, ayam bakar madu oles rempah, sambal terasi, lalapan & tahu tempe." },
+        { id: 2, name: "Paket Nasi Rendang Sapi Padang", cat: "Paket Nasi", price: 36000, stock: 16, emoji: "🥩", desc: "Rendang daging sapi empuk dimasak lambat dengan santan & kelapa sangrai." },
+        { id: 3, name: "Paket Nasi Empal Gepuk & Kremes", cat: "Paket Nasi", price: 32000, stock: 19, emoji: "🍛", desc: "Empal suwir gurih manis dengan taburan serundeng kremes renyah." },
+        { id: 4, name: "Ayam Goreng Lengkuas (Potong)", cat: "Lauk Pauk", price: 16000, stock: 30, emoji: "🍖", desc: "Potongan ayam kampung goreng dengan bumbu lengkuas berlimpah." },
+        { id: 5, name: "Tahu & Tempe Bacem Jogja", cat: "Lauk Pauk", price: 12000, stock: 35, emoji: "🟫", desc: "Gurih manis meresap gula aren & ketumbar, cocok jadi lauk tambahan." },
+        { id: 6, name: "Perkedel Kentang Jagung (3 pcs)", cat: "Camilan", price: 11000, stock: 28, emoji: "🥔", desc: "Lembut di dalam, renyah di luar, digoreng dadakan." },
+        { id: 7, name: "Risol Mayo Smoked Beef (3 pcs)", cat: "Camilan", price: 15000, stock: 22, emoji: "🥟", desc: "Kulit tipis renyah isi smoked beef, telur, dan saus mayo pedas manis." },
+        { id: 8, name: "Es Kopi Susu Gula Aren", cat: "Minuman", price: 16000, stock: 40, emoji: "🧋", desc: "Espresso arabika-robusta, susu segar dingin, dan gula aren asli." },
+        { id: 9, name: "Es Teh Kampul Jeruk Nipis", cat: "Minuman", price: 8000, stock: 50, emoji: "🍋", desc: "Teh melati seduh segar dengan perasan jeruk nipis asli." }
+      ],
+      vouchers: [
+        { code: "HEMAT20", title: "Diskon 20% Menu (Maks. Rp12.000)", minOrder: 30000, discountType: "percent", value: 0.2, cap: 12000 },
+        { code: "ONGKIRTOKO", title: "Potongan Ongkir Kurir Toko Rp5.000", minOrder: 25000, discountType: "shipping", value: 5000, cap: 5000 },
+        { code: "RUMHAN10", title: "Potongan Langsung Rp10.000", minOrder: 50000, discountType: "flat", value: 10000, cap: 10000 }
+      ],
+      orders: [
+        {
+          id: "ORD-8821",
+          customer: "Rina Kusuma",
+          phone: "0812-8890-2211",
+          address: "Jl. Tebet Barat Dalam II No. 14, Jaksel",
+          itemsText: "1x Paket Nasi Ayam Bakar Madu, 1x Tahu & Tempe Bacem",
+          foodSubtotal: 40000,
+          discount: 0,
+          shippingFee: 10500,
+          courierType: "Kurir Toko",
+          courierName: "Budi Santoso (Driver Toko #01)",
+          plateOrCode: "B 4129 TBR",
+          paymentMethod: "QRIS",
+          status: "Menunggu / Mencari Kurir",
+          progress: 35,
+          etaText: "17:21:10 WIB",
+          coords: "Jl. KH Abdullah Syafei → Jl. Tebet Barat Dalam",
+          gps: { storeLat: -6.2266, storeLng: 106.8424, curLat: -6.2248, curLng: 106.8409, destLat: -6.2225, destLng: 106.8378, speedKmh: 24, lastPing: "Baru saja" },
+          steps: [
+            { label: "Pesanan diterima & dibayar (QRIS)", done: true },
+            { label: "Dapur Nusantara sedang menyiapkan masakan", done: true },
+            { label: "Kurir ditugaskan & menuju titik jemput", done: false },
+            { label: "Pesanan diantar ke lokasi pelanggan", done: false }
+          ]
+        },
+        {
+          id: "ORD-8822",
+          customer: "Dimas Pratama",
+          phone: "0813-9901-7744",
+          address: "Menara Kuningan Lt. 12, Setiabudi, Jaksel",
+          itemsText: "2x Paket Nasi Rendang Sapi Padang, 2x Es Kopi Susu Gula Aren",
+          foodSubtotal: 104000,
+          discount: 12000,
+          shippingFee: 18000,
+          courierType: "Ojol (GoSend Instan)",
+          courierName: "Hendra Wijaya (GoSend Mitra)",
+          plateOrCode: "GK-9042-ID",
+          paymentMethod: "E-Wallet",
+          status: "Dalam Perjalanan (Ojol)",
+          progress: 75,
+          etaText: "17:12:40 WIB",
+          coords: "Jl. HR Rasuna Said (KM 3.8 ke tujuan)",
+          gps: { storeLat: -6.2266, storeLng: 106.8424, curLat: -6.2185, curLng: 106.8322, destLat: -6.2128, destLng: 106.8286, speedKmh: 31, lastPing: "2 detik lalu" },
+          steps: [
+            { label: "Pesanan diterima & dibayar (E-Wallet)", done: true },
+            { label: "Masakan selesai & dipacking rapi", done: true },
+            { label: "Ojol GoSend pickup dari Dapur Nusantara", done: true },
+            { label: "Dalam perjalanan menuju Menara Kuningan", done: false }
+          ]
+        },
+        {
+          id: "ORD-8823",
+          customer: "Sari Wulandari",
+          phone: "0857-1122-3344",
+          address: "Jl. Casablanca Raya Kav. 88, Tebet",
+          itemsText: "1x Paket Nasi Empal Gepuk, 1x Risol Mayo Smoked Beef, 1x Es Teh Kampul",
+          foodSubtotal: 55000,
+          discount: 10000,
+          shippingFee: 9000,
+          courierType: "Ojol (GrabExpress)",
+          courierName: "Arif Rahman (GrabExpress Mitra)",
+          plateOrCode: "GRAB-5518-JK",
+          paymentMethod: "VA Bank",
+          status: "Selesai Diantar",
+          progress: 100,
+          etaText: "Tiba 16:38:05 WIB",
+          coords: "Tiba di Jl. Casablanca Raya Kav. 88",
+          gps: { storeLat: -6.2266, storeLng: 106.8424, curLat: -6.2242, curLng: 106.8471, destLat: -6.2242, destLng: 106.8471, speedKmh: 0, lastPing: "Tiba" },
+          steps: [
+            { label: "Pesanan diterima & dibayar (VA Bank)", done: true },
+            { label: "Masakan selesai & dipacking rapi", done: true },
+            { label: "Ojol GrabExpress pickup dari toko", done: true },
+            { label: "Pesanan diterima pelanggan (Terverifikasi)", done: true }
+          ]
+        },
+        {
+          id: "ORD-8824",
+          customer: "Fajar Nugroho",
+          phone: "0821-5544-8899",
+          address: "Jl. Saharjo No. 105, Manggarai, Jaksel",
+          itemsText: "2x Ayam Goreng Lengkuas, 2x Perkedel Kentang Jagung",
+          foodSubtotal: 54000,
+          discount: 0,
+          shippingFee: 8500,
+          courierType: "Kurir Toko",
+          courierName: "Budi Santoso (Driver Toko #01)",
+          plateOrCode: "B 4129 TBR",
+          paymentMethod: "COD",
+          status: "Siap Dikirim",
+          progress: 50,
+          etaText: "17:18:00 WIB",
+          coords: "Standby di Dapur Nusantara Tebet",
+          gps: { storeLat: -6.2266, storeLng: 106.8424, curLat: -6.2266, curLng: 106.8424, destLat: -6.2145, destLng: 106.8462, speedKmh: 0, lastPing: "Standby" },
+          steps: [
+            { label: "Pesanan masuk (COD - Bayar di tujuan)", done: true },
+            { label: "Masakan matang & siap diserahkan ke kurir", done: true },
+            { label: "Driver Toko siap berangkat", done: false },
+            { label: "Pengantaran & konfirmasi COD", done: false }
+          ]
+        }
+      ],
+      ledger: [
+        // Buku 1: Penjualan & Dapur
+        { date: "01 Des 2026", ref: "JRN-P01", book: "penjualan", desc: "Penjualan Makanan ORD-8823 (Sari Wulandari)", method: "VA Bank", credit: 55000, debit: 0 },
+        { date: "01 Des 2026", ref: "JRN-P02", book: "penjualan", desc: "Potongan Voucher RUMHAN10 ORD-8823", method: "Promo", credit: 0, debit: 10000 },
+        { date: "01 Des 2026", ref: "JRN-P03", book: "penjualan", desc: "Penjualan Makanan ORD-8822 (Dimas Pratama)", method: "E-Wallet", credit: 104000, debit: 0 },
+        { date: "01 Des 2026", ref: "JRN-P04", book: "penjualan", desc: "Belanja Bahan Baku Dapur (Ayam, Sapi, Bumbu, Kemasan)", method: "Kas Dapur", credit: 0, debit: 68000 },
+        // Buku 2: Kurir & Ongkir (Pisah)
+        { date: "01 Des 2026", ref: "JRN-K01", book: "kurir", desc: "Penerimaan Ongkir GrabExpress ORD-8823", method: "VA Bank", credit: 9000, debit: 0 },
+        { date: "01 Des 2026", ref: "JRN-K02", book: "kurir", desc: "Pembayaran Mitra Ojol GrabExpress ORD-8823", method: "Transfer Kurir", credit: 0, debit: 9000 },
+        { date: "01 Des 2026", ref: "JRN-K03", book: "kurir", desc: "Penerimaan Ongkir GoSend ORD-8822", method: "E-Wallet", credit: 18000, debit: 0 },
+        { date: "01 Des 2026", ref: "JRN-K04", book: "kurir", desc: "Uang Bensin & Insentif Driver Toko Harian", method: "Kas Kurir", credit: 0, debit: 25000 }
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...parsed };
+      } catch {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      renderAll();
+      showToast("Data dummy berhasil direset ke kondisi awal.");
+    }
+
+    function formatRp(num) {
+      return "Rp" + Number(num || 0).toLocaleString("id-ID");
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => box.classList.remove("show"), 2600);
+    }
+
+    // Countdown timer
+    setInterval(() => {
+      if (state.etaSecondsLeft > 0) {
+        state.etaSecondsLeft -= 1;
+      }
+      renderCountdown();
+    }, 1000);
+
+    function renderCountdown() {
+      const sec = state.etaSecondsLeft;
+      const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      const formatted = `${h}:${m}:${s}`;
+
+      const now = new Date(Date.now() + sec * 1000);
+      const etaClock = now.toTimeString().slice(0, 8) + " WIB";
+
+      const order = state.orders.find(o => o.id === state.selectedOrderId) || state.orders[0];
+      document.getElementById("countdownDisplay").textContent = formatted;
+      document.getElementById("stripEtaTime").textContent = `Perkiraan Tiba: ${order.progress === 100 ? order.etaText : etaClock}`;
+      document.getElementById("headerEtaBadge").textContent = `Tiba ${order.progress === 100 ? order.etaText : etaClock}`;
+      document.getElementById("stripOrderId").textContent = order.id;
+      document.getElementById("stripOrderStatus").textContent = order.status;
+      document.getElementById("stripOrderDesc").textContent = `${order.customer} • ${order.courierName} (${order.coords})`;
+    }
+
+    function switchRole(role) {
+      state.role = role;
+      saveState();
+      ["pelanggan", "admin", "pembukuan", "driver"].forEach(r => {
+        document.getElementById("role-" + r).classList.toggle("active", r === role);
+        document.getElementById("view-" + r).style.display = (r === role) ? "block" : "none";
+      });
+      renderRoleView();
+    }
+
+    function setCategory(cat) {
+      state.category = cat;
+      saveState();
+      document.querySelectorAll(".cat-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.cat === cat);
+      });
+      renderMenu();
+    }
+
+    function calcShippingByDistance(km, weather) {
+      const surge = weather === "rain" ? 4000 : 0;
+      const toko = Math.max(7000, Math.round((7000 + Math.max(0, km - 1) * 1500 + surge) / 500) * 500);
+      const ojol = Math.max(10000, Math.round((10000 + Math.max(0, km - 1) * 2200 + surge * 1.5) / 500) * 500);
+      return { toko, ojol };
+    }
+
+    function setWeather(mode) {
+      state.weather = mode;
+      saveState();
+      document.getElementById("btnWeatherNormal").classList.toggle("active", mode === "normal");
+      document.getElementById("btnWeatherNormal").classList.toggle("normal", mode === "normal");
+      document.getElementById("btnWeatherRain").classList.toggle("active", mode === "rain");
+      document.getElementById("btnWeatherRain").classList.toggle("rain", mode === "rain");
+      updateOngkirCalc();
+    }
+
+    function updateOngkirCalc() {
+      const slider = document.getElementById("distanceSlider");
+      const km = parseFloat(slider.value || state.distanceKm);
+      state.distanceKm = km;
+      saveState();
+      document.getElementById("distanceValue").textContent = `${km.toFixed(1)} km`;
+      const { toko, ojol } = calcShippingByDistance(km, state.weather);
+      document.getElementById("ongkirResultBox").textContent =
+        `Kurir Toko: ${formatRp(toko)} • Ojol Instan: ${formatRp(ojol)}`;
+    }
+
+    function renderMenu() {
+      const q = (document.getElementById("menuSearchInput").value || "").toLowerCase().trim();
+      state.search = q;
+      const list = state.menus.filter(m => {
+        const matchCat = state.category === "Semua Menu" || m.cat === state.category;
+        const matchQ = !q || m.name.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q) || m.cat.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      const grid = document.getElementById("menuGrid");
+      if (!list.length) {
+        grid.innerHTML = `<div class="panel-card" style="grid-column:1/-1;text-align:center;">Menu tidak ditemukan. Coba kata kunci lain atau klik <strong>Semua Menu</strong>.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(m => `
+        <article class="menu-card">
+          <div>
+            <div class="menu-top">
+              <div class="menu-emoji">${m.emoji}</div>
+              <span class="menu-cat-tag">${m.cat}</span>
+            </div>
+            <h3 class="menu-title">${m.name}</h3>
+            <p class="menu-desc">${m.desc}</p>
+          </div>
+          <div class="menu-bottom">
+            <div>
+              <div class="menu-price">${formatRp(m.price)}</div>
+              <div class="menu-stock">Stok: ${m.stock} porsi</div>
+            </div>
+            <button class="btn-primary" onclick="addToCart(${m.id})">+ Keranjang</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function addToCart(menuId) {
+      const menu = state.menus.find(m => m.id === menuId);
+      if (!menu) return;
+      const existing = state.cart.find(c => c.menuId === menuId);
+      if (existing) existing.qty += 1;
+      else state.cart.push({ menuId, qty: 1 });
+      saveState();
+      updateBadges();
+      showToast(`Ditambahkan: ${menu.name}`);
+    }
+
+    function changeCartQty(menuId, delta) {
+      const item = state.cart.find(c => c.menuId === menuId);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        state.cart = state.cart.filter(c => c.menuId !== menuId);
+      }
+      saveState();
+      updateBadges();
+      openCartModal();
+    }
+
+    function computeCartTotals() {
+      let subtotal = 0;
+      const lines = [];
+      for (const c of state.cart) {
+        const m = state.menus.find(x => x.id === c.menuId);
+        if (m) {
+          subtotal += m.price * c.qty;
+          lines.push({ ...m, qty: c.qty, lineTotal: m.price * c.qty });
+        }
+      }
+      const { toko, ojol } = calcShippingByDistance(state.distanceKm, state.weather);
+      let shipping = toko;
+      let discount = 0;
+
+      if (state.selectedVoucher) {
+        const v = state.vouchers.find(x => x.code === state.selectedVoucher);
+        if (v && subtotal >= v.minOrder) {
+          if (v.discountType === "percent") {
+            discount = Math.min(v.cap, Math.round(subtotal * v.value));
+          } else if (v.discountType === "flat") {
+            discount = v.value;
+          } else if (v.discountType === "shipping") {
+            shipping = Math.max(0, shipping - v.value);
+          }
+        }
+      }
+
+      const grandTotal = Math.max(0, subtotal - discount + shipping);
+      return { lines, subtotal, discount, shipping, tokoBase: toko, ojolBase: ojol, grandTotal };
+    }
+
+    function openCartModal() {
+      const t = computeCartTotals();
+      const rowsHtml = t.lines.length ? t.lines.map(l => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #e2e8f0;gap:10px;">
+          <div>
+            <div style="font-weight:700;">${l.emoji} ${l.name}</div>
+            <div style="font-size:12px;color:#64748b;">${formatRp(l.price)} x ${l.qty} = <strong>${formatRp(l.lineTotal)}</strong></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button class="btn-secondary" onclick="changeCartQty(${l.id}, -1)">-</button>
+            <span style="font-weight:700;min-width:20px;text-align:center;">${l.qty}</span>
+            <button class="btn-secondary" onclick="changeCartQty(${l.id}, 1)">+</button>
+          </div>
+        </div>
+      `).join("") : `<p style="color:#64748b;padding:14px 0;">Keranjang masih kosong. Silakan pilih menu terlebih dahulu.</p>`;
+
+      openModal("🛍️ Keranjang & Checkout Pesanan", `
+        ${rowsHtml}
+        <div style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Jenis Kurir</label>
+            <select id="checkoutCourier" style="width:100%;" onchange="renderCheckoutSummary()">
+              <option value="Kurir Toko">Kurir Toko (${formatRp(t.tokoBase)})</option>
+              <option value="Ojol (GoSend Instan)">Ojol GoSend Instan (${formatRp(t.ojolBase)})</option>
+              <option value="Ojol (GrabExpress)">Ojol GrabExpress (${formatRp(t.ojolBase)})</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Metode Pembayaran</label>
+            <select id="checkoutPayment" style="width:100%;">
+              <option value="QRIS">QRIS Instan</option>
+              <option value="E-Wallet">E-Wallet (GoPay/OVO/DANA)</option>
+              <option value="VA Bank">Virtual Account Bank</option>
+              <option value="COD">COD (Bayar di Tempat)</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Alamat Pengiriman</label>
+          <input id="checkoutAddress" type="text" style="width:100%;" value="Jl. Tebet Barat Dalam II No. 14, Jaksel" />
+        </div>
+        <div style="margin-top:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;font-size:13px;" id="checkoutSummaryBox"></div>
+        <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px;">
+          <button class="btn-secondary" onclick="openVoucherModal()">Pilih Voucher</button>
+          <button class="btn-primary" onclick="submitOrder()" ${!t.lines.length ? "disabled" : ""}>Buat Pesanan Sekarang</button>
+        </div>
+      `);
+      renderCheckoutSummary();
+    }
+
+    function renderCheckoutSummary() {
+      const box = document.getElementById("checkoutSummaryBox");
+      if (!box) return;
+      const t = computeCartTotals();
+      const courierSel = document.getElementById("checkoutCourier");
+      const isOjol = courierSel && courierSel.value.includes("Ojol");
+      let ship = isOjol ? t.ojolBase : t.tokoBase;
+      if (state.selectedVoucher === "ONGKIRTOKO" && !isOjol) {
+        ship = Math.max(0, ship - 5000);
+      }
+      const total = Math.max(0, t.subtotal - t.discount + ship);
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;"><span>Subtotal Makanan</span><strong>${formatRp(t.subtotal)}</strong></div>
+        <div style="display:flex;justify-content:space-between;color:#15803d;"><span>Diskon Voucher (${state.selectedVoucher || "Tidak ada"})</span><strong>-${formatRp(t.discount)}</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span>Ongkos Kirim (${state.distanceKm.toFixed(1)} km)</span><strong>${formatRp(ship)}</strong></div>
+        <hr style="margin:8px 0;border:none;border-top:1px solid #cbd5e1;" />
+        <div style="display:flex;justify-content:space-between;font-size:15px;"><span>Total Pembayaran</span><strong style="color:#ea580c;">${formatRp(total)}</strong></div>
+      `;
+    }
+
+    function submitOrder() {
+      const t = computeCartTotals();
+      if (!t.lines.length) return;
+      const courierType = document.getElementById("checkoutCourier").value;
+      const paymentMethod = document.getElementById("checkoutPayment").value;
+      const address = document.getElementById("checkoutAddress").value || "Jl. Tebet Barat Dalam II No. 14";
+      const isOjol = courierType.includes("Ojol");
+      let ship = isOjol ? t.ojolBase : t.tokoBase;
+      if (state.selectedVoucher === "ONGKIRTOKO" && !isOjol) ship = Math.max(0, ship - 5000);
+      const total = Math.max(0, t.subtotal - t.discount + ship);
+
+      const newId = "ORD-" + Math.floor(8825 + Math.random() * 1100);
+      const itemsText = t.lines.map(l => `${l.qty}x ${l.name}`).join(", ");
+      const courierName = isOjol
+        ? (courierType.includes("GoSend") ? "Rizky Pratama (GoSend Mitra)" : "Dedi Kurniawan (GrabExpress Mitra)")
+        : "Budi Santoso (Driver Toko #01)";
+
+      const newOrder = {
+        id: newId,
+        customer: "Rina Kusuma",
+        phone: "0812-8890-2211",
+        address,
+        itemsText,
+        foodSubtotal: t.subtotal,
+        discount: t.discount,
+        shippingFee: ship,
+        courierType,
+        courierName,
+        plateOrCode: isOjol ? "GS-7721-JK" : "B 4129 TBR",
+        paymentMethod,
+        status: "Menunggu / Mencari Kurir",
+        progress: 25,
+        etaText: "17:30:00 WIB",
+        coords: "Dapur Nusantara Tebet (Menyiapkan pesanan)",
+        gps: { storeLat: -6.2266, storeLng: 106.8424, curLat: -6.2266, curLng: 106.8424, destLat: -6.2225, destLng: 106.8378, speedKmh: 0, lastPing: "Baru saja" },
+        steps: [
+          { label: `Pesanan diterima (${paymentMethod})`, done: true },
+          { label: "Dapur Nusantara sedang menyiapkan masakan", done: true },
+          { label: `${courierType} menuju titik jemput`, done: false },
+          { label: "Pesanan diantar ke lokasi pelanggan", done: false }
+        ]
+      };
+
+      state.orders.unshift(newOrder);
+      state.selectedOrderId = newId;
+      state.etaSecondsLeft = 1800;
+      state.cart = [];
+      state.selectedVoucher = null;
+
+      // Catat ke pembukuan terpisah
+      state.ledger.unshift(
+        { date: "01 Des 2026", ref: "JRN-" + Math.floor(100 + Math.random() * 899), book: "penjualan", desc: `Penjualan Makanan ${newId} (${newOrder.customer})`, method: paymentMethod, credit: t.subtotal, debit: t.discount },
+        { date: "01 Des 2026", ref: "JRN-" + Math.floor(100 + Math.random() * 899), book: "kurir", desc: `Ongkir ${courierType} ${newId}`, method: paymentMethod, credit: ship, debit: 0 }
+      );
+
+      saveState();
+      closeModal();
+      renderAll();
+      showToast(`Pesanan ${newId} berhasil dibuat! Total ${formatRp(total)}`);
+    }
+
+    function openVoucherModal() {
+      openModal("🎟️ Voucher Promo Tersedia", `
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          ${state.vouchers.map(v => `
+            <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:${state.selectedVoucher === v.code ? "#fff7ed" : "#fff"};">
+              <div>
+                <span class="order-code">${v.code}</span>
+                <div style="font-weight:700;margin-top:4px;">${v.title}</div>
+                <div style="font-size:12px;color:#64748b;">Min. belanja makanan ${formatRp(v.minOrder)}</div>
+              </div>
+              <button class="btn-primary" onclick="applyVoucher('${v.code}')">${state.selectedVoucher === v.code ? "Terpasang ✓" : "Pakai"}</button>
+            </div>
+          `).join("")}
+        </div>
+      `);
+    }
+
+    function applyVoucher(code) {
+      state.selectedVoucher = (state.selectedVoucher === code) ? null : code;
+      saveState();
+      closeModal();
+      showToast(state.selectedVoucher ? `Voucher ${code} diterapkan.` : "Voucher dilepas.");
+    }
+
+    function openNotificationsModal() {
+      openModal("🔔 Notifikasi Sistem Dapur Nusantara", `
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;font-size:13px;">
+          <li style="padding:10px;border-radius:10px;background:#f0fdf4;border:1px solid #bbf7d0;"><strong>ORD-8822:</strong> Ojol GoSend (Hendra Wijaya) sedang meluncur ke Menara Kuningan.</li>
+          <li style="padding:10px;border-radius:10px;background:#fff7ed;border:1px solid #fed7aa;"><strong>ORD-8821:</strong> Sedang disiapkan di dapur &amp; menunggu penugasan kurir.</li>
+          <li style="padding:10px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;"><strong>Pembukuan:</strong> Kas Penjualan Dapur dan Kas Kurir/Ongkir dipisah otomatis.</li>
+        </ul>
+      `);
+    }
+
+    function openTrackingModal(viewerRole) {
+      const order = state.orders.find(o => o.id === state.selectedOrderId) || state.orders[0];
+      const isOjol = order.courierType.includes("Ojol");
+      const pt = getGpsPoint(order);
+      const mapUrl = buildGoogleMapsExternalUrl(order);
+      openModal(viewerRole === "ojol" ? `🗺️ Live GPS Ojol / Kurir (${order.id})` : `🗺️ Lacak GPS Pesanan Pelanggan (${order.id})`, `
+        <div style="margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+          <select onchange="selectTrackingOrder(this.value, '${viewerRole}')">
+            ${state.orders.map(o => `<option value="${o.id}" ${o.id === order.id ? "selected" : ""}>${o.id} — ${o.customer} (${o.courierType})</option>`).join("")}
+          </select>
+          <span class="status-pill st-blue">${order.status} (${order.progress}%)</span>
+        </div>
+        ${buildGojekLiveMapHtml(order, pt, mapUrl)}
+        ${buildOjolMotorCardHtml(order, pt)}
+        <div class="route-map">
+          <div style="font-size:12.5px;margin-bottom:10px;">
+            <strong>Posisi Saat Ini:</strong> ${order.coords} • <strong>Plat/Kode:</strong> ${order.plateOrCode}<br/>
+            <strong>Alamat Tujuan:</strong> ${order.address}
+          </div>
+          <ul class="step-list">
+            ${order.steps.map(st => `
+              <li class="step-item ${st.done ? "done" : ""}">
+                <span>${st.done ? "✅" : "⏳"}</span>
+                <span>${st.label}</span>
+              </li>
+            `).join("")}
+          </ul>
+        </div>
+        <div style="margin-top:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <button class="btn-secondary" onclick="simulateNextStep('${order.id}', '${viewerRole}')">▶ Simulasi Gerak GPS (+25%)</button>
+          <button class="btn-primary" onclick="closeModal()">Selesai</button>
+        </div>
+      `);
+    }
+
+    function selectTrackingOrder(orderId, viewerRole) {
+      state.selectedOrderId = orderId;
+      saveState();
+      renderCountdown();
+      openTrackingModal(viewerRole);
+    }
+
+    
+    
+    function buildOjolMotorCardHtml(order, pt) {
+      const isGoSend = order.courierType.toLowerCase().includes("gosend");
+      const isGrab = order.courierType.toLowerCase().includes("grab");
+      const isOjol = order.courierType.toLowerCase().includes("ojol");
+      const themeClass = isGoSend ? "gojek-theme" : (isGrab ? "grab-theme" : (isOjol ? "gojek-theme" : "toko-theme"));
+      const badgeLabel = isGoSend ? "GoSend • Motor Partner" : (isGrab ? "GrabExpress • Motor Bike" : (isOjol ? "Ojol Motor Instan" : "Motor Kurir Toko"));
+      const pct = Math.max(4, Math.min(96, order.progress || 0));
+
+      return `
+        <div class="ojol-banner-card ${themeClass}">
+          <div class="ojol-top-row">
+            <div class="ojol-rider-profile">
+              <div class="moto-avatar">
+                <span>🛵</span>
+                <span class="moto-live-dot"></span>
+              </div>
+              <div>
+                <div class="ojol-rider-name">${order.courierName}</div>
+                <div class="ojol-rider-sub">${badgeLabel} • Plat/Kode: <strong>${order.plateOrCode}</strong></div>
+              </div>
+            </div>
+            <div class="ojol-eta-pill">
+              <small>Estimasi Tiba</small>
+              <span>${order.etaText || "15–25 mnt"}</span>
+            </div>
+          </div>
+
+          <div class="moto-track-wrap">
+            <div class="moto-track-rail">
+              <div class="moto-track-fill" style="width:${order.progress}%;"></div>
+            </div>
+            <div class="moto-mover" style="left:${pct}%;">
+              <div class="moto-bubble" title="Posisi Motor Kurir / Ojol">🏍️</div>
+            </div>
+            <div class="moto-endpoints">
+              <span>🍳 Dapur Nusantara</span>
+              <span>${order.progress}% Rute</span>
+              <span>📍 Tujuan</span>
+            </div>
+          </div>
+
+          <div class="ojol-chip-row">
+            <span class="ojol-chip">⚡ ${pt.speedKmh} km/jam</span>
+            <span class="ojol-chip">📡 ${pt.lastPing}</span>
+            <span class="ojol-chip">💳 ${order.paymentMethod}</span>
+            <span class="ojol-chip">📦 ${order.status}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function getGpsPoint(order) {
+      const g = order.gps || { storeLat: -6.2266, storeLng: 106.8424, curLat: -6.2248, curLng: 106.8409, destLat: -6.2225, destLng: 106.8378, speedKmh: 25, lastPing: "Live" };
+      const t = Math.max(0, Math.min(1, (order.progress || 0) / 100));
+      const lat = +(g.storeLat + (g.destLat - g.storeLat) * t).toFixed(6);
+      const lng = +(g.storeLng + (g.destLng - g.storeLng) * t).toFixed(6);
+      return { ...g, lat, lng };
+    }
+
+    
+    function buildGojekLiveMapHtml(order, pt, mapUrl) {
+      const pct = Math.max(0, Math.min(100, order.progress || 0)) / 100;
+      const startX = 14, startY = 72;
+      const endX = 86, endY = 26;
+      const motorX = (startX + (endX - startX) * pct).toFixed(1);
+      const motorY = (startY + (endY - startY) * pct).toFixed(1);
+      const isOjol = order.courierType.toLowerCase().includes("ojol") || order.courierType.toLowerCase().includes("gosend") || order.courierType.toLowerCase().includes("grab");
+      const ringClass = isOjol ? "" : "toko-ring";
+      const shortName = order.courierName.split("(")[0].trim();
+
+      return `
+        <div class="gojek-map-box">
+          <div class="gojek-map-canvas">
+            <div class="map-road-h" style="top:32%;"></div>
+            <div class="map-road-h" style="top:68%;"></div>
+            <div class="map-road-v" style="left:30%;"></div>
+            <div class="map-road-v" style="left:70%;"></div>
+
+            <span class="map-label-pill" style="top:10px;left:12px;">🗺️ Live GPS Route • ${order.progress}%</span>
+            <span class="map-label-pill" style="bottom:10px;left:12px;">🏪 Dapur Nusantara</span>
+            <span class="map-label-pill" style="top:10px;right:12px;">📍 Tujuan</span>
+
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;z-index:2;">
+              <polyline
+                points="${startX},${startY} 30,${startY} 30,${endY} ${endX},${endY}"
+                fill="none"
+                stroke="#cbd5e1"
+                stroke-width="2.4"
+                stroke-dasharray="3,2"
+              />
+              <polyline
+                points="${startX},${startY} 30,${startY} 30,${endY} ${endX},${endY}"
+                fill="none"
+                stroke="${isOjol ? '#16a34a' : '#ea580c'}"
+                stroke-width="2.8"
+                stroke-dasharray="140"
+                stroke-dashoffset="${(140 * (1 - pct)).toFixed(1)}"
+              />
+            </svg>
+
+            <div class="map-pin-store" title="Titik Jemput: Dapur Nusantara">🏪</div>
+            <div class="map-pin-dest" title="Titik Tujuan: ${order.address}">📍</div>
+
+            <div class="gojek-motor-marker" style="left:${motorX}%;top:${motorY}%;">
+              <div class="gojek-motor-badge ${ringClass}">
+                <span class="gojek-helmet-icon">🛵</span>
+              </div>
+              <span class="gojek-driver-tag">${isOjol ? "🟢 Ojol" : "🟠 Toko"} • ${shortName}</span>
+            </div>
+          </div>
+          <div class="gojek-map-footer">
+            <span>🛰️ <strong>GPS Motor:</strong> ${pt.lat}, ${pt.lng} • <strong>${pt.speedKmh} km/jam</strong> (${pt.lastPing})</span>
+            <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" style="color:#16a34a;font-weight:800;text-decoration:none;">Buka Rute di Google Maps ↗</a>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildGoogleMapsEmbed(lat, lng) {
+      return `https://maps.google.com/maps?q=${lat},${lng}&z=15&output=embed`;
+    }
+
+    function buildGoogleMapsExternalUrl(order) {
+      const pt = getGpsPoint(order);
+      return `https://www.google.com/maps/dir/?api=1&origin=${pt.storeLat},${pt.storeLng}&destination=${pt.destLat},${pt.destLng}&waypoints=${pt.lat},${pt.lng}&travelmode=driving`;
+    }
+
+    function simulateNextStep(orderId, viewerRole) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order) return;
+      order.progress = Math.min(100, order.progress + 25);
+      const nextIdx = order.steps.findIndex(s => !s.done);
+      if (nextIdx !== -1) order.steps[nextIdx].done = true;
+
+      if (!order.gps) {
+        order.gps = { storeLat: -6.2266, storeLng: 106.8424, curLat: -6.2248, curLng: 106.8409, destLat: -6.2225, destLng: 106.8378, speedKmh: 26, lastPing: "Baru saja" };
+      }
+      if (order.progress >= 100) {
+        order.status = "Selesai Diantar";
+        order.coords = `Tiba di ${order.address}`;
+        order.gps.speedKmh = 0;
+        order.gps.lastPing = "Tiba di tujuan";
+      } else if (order.progress >= 75) {
+        order.status = order.courierType.includes("Ojol") ? "Dalam Perjalanan (Ojol)" : "Sedang Diantar Driver Toko";
+        order.coords = `Menuju ${order.address} (${order.progress}%)`;
+        order.gps.speedKmh = order.courierType.includes("Ojol") ? 32 : 24;
+        order.gps.lastPing = "Live GPS (1 dtk lalu)";
+      } else {
+        order.status = "Kurir Menuju Lokasi";
+        order.coords = `Pickup di Dapur Nusantara (${order.progress}%)`;
+        order.gps.speedKmh = 18;
+        order.gps.lastPing = "Live GPS (1 dtk lalu)";
+      }
+      const nextPt = getGpsPoint(order);
+      order.gps.curLat = nextPt.lat;
+      order.gps.curLng = nextPt.lng;
+      saveState();
+      renderAll();
+      openTrackingModal(viewerRole);
+      showToast(`Tracking ${order.id} diperbarui ke ${order.progress}%`);
+    }
+
+    // ADMIN VIEW
+    function renderAdminView() {
+      const totalFood = state.orders.reduce((s, o) => s + (o.foodSubtotal - o.discount), 0);
+      const activeCount = state.orders.filter(o => o.progress < 100).length;
+      const ojolCount = state.orders.filter(o => o.courierType.includes("Ojol")).length;
+      const tokoCount = state.orders.filter(o => o.courierType.includes("Kurir Toko")).length;
+
+      document.getElementById("adminKpis").innerHTML = `
+        <div class="kpi-box"><div class="kpi-label">Total Pesanan</div><div class="kpi-val">${state.orders.length}</div><div class="kpi-note">${activeCount} masih aktif</div></div>
+        <div class="kpi-box"><div class="kpi-label">Omzet Makanan Bersih</div><div class="kpi-val">${formatRp(totalFood)}</div><div class="kpi-note">Setelah diskon voucher</div></div>
+        <div class="kpi-box"><div class="kpi-label">Pengiriman Ojol</div><div class="kpi-val">${ojolCount}</div><div class="kpi-note">GoSend &amp; GrabExpress</div></div>
+        <div class="kpi-box"><div class="kpi-label">Pengiriman Kurir Toko</div><div class="kpi-val">${tokoCount}</div><div class="kpi-note">Internal Dapur Nusantara</div></div>
+      `;
+
+      document.getElementById("adminOrdersTable").innerHTML = state.orders.map(o => {
+        const total = Math.max(0, o.foodSubtotal - o.discount + o.shippingFee);
+        return `
+          <tr>
+            <td><strong>${o.id}</strong></td>
+            <td><div><strong>${o.customer}</strong></div><div style="font-size:11.5px;color:#64748b;">${o.address}</div></td>
+            <td>${o.itemsText}</td>
+            <td><span class="status-pill ${o.courierType.includes("Ojol") ? "st-blue" : "st-orange"}">${o.courierType}</span></td>
+            <td><strong>${formatRp(total)}</strong></td>
+            <td><span class="status-pill ${o.progress === 100 ? "st-green" : "st-purple"}">${o.status}</span></td>
+            <td>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn-secondary" onclick="adminAdvance('${o.id}')">Update Status</button>
+                <button class="btn-secondary" onclick="state.selectedOrderId='${o.id}';openTrackingModal('ojol')">Tracking</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function adminAdvance(orderId) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order) return;
+      if (order.progress < 100) {
+        order.progress = Math.min(100, order.progress + 25);
+        const idx = order.steps.findIndex(s => !s.done);
+        if (idx !== -1) order.steps[idx].done = true;
+        order.status = order.progress === 100 ? "Selesai Diantar" : (order.courierType.includes("Ojol") ? "Dalam Perjalanan (Ojol)" : "Sedang Diantar Driver Toko");
+      }
+      saveState();
+      renderAll();
+      showToast(`Status ${order.id} diperbarui: ${order.status}`);
+    }
+
+    function dispatchNextOrder() {
+      const target = state.orders.find(o => o.progress < 100);
+      if (!target) {
+        showToast("Semua pesanan sudah selesai diantar.");
+        return;
+      }
+      adminAdvance(target.id);
+    }
+
+    function openAddMenuModal() {
+      openModal("+ Tambah Menu Dummy Baru", `
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <input id="newMenuName" type="text" placeholder="Nama menu (contoh: Nasi Bakar Tongkol Kemangi)" />
+          <select id="newMenuCat">
+            <option value="Paket Nasi">Paket Nasi</option>
+            <option value="Lauk Pauk">Lauk Pauk</option>
+            <option value="Camilan">Camilan</option>
+            <option value="Minuman">Minuman</option>
+          </select>
+          <input id="newMenuPrice" type="number" placeholder="Harga (contoh: 25000)" value="25000" />
+          <input id="newMenuDesc" type="text" placeholder="Deskripsi singkat menu" value="Masakan rumahan hangat bumbu pilihan." />
+          <button class="btn-primary" onclick="saveNewMenu()">Simpan Menu</button>
+        </div>
+      `);
+    }
+
+    function saveNewMenu() {
+      const name = (document.getElementById("newMenuName").value || "").trim();
+      const cat = document.getElementById("newMenuCat").value;
+      const price = parseInt(document.getElementById("newMenuPrice").value || "20000", 10);
+      const desc = (document.getElementById("newMenuDesc").value || "").trim();
+      if (!name) {
+        showToast("Nama menu wajib diisi.");
+        return;
+      }
+      const emojiMap = { "Paket Nasi": "🍚", "Lauk Pauk": "🍗", "Camilan": "🥟", "Minuman": "🧊" };
+      state.menus.unshift({
+        id: Date.now(),
+        name,
+        cat,
+        price: isNaN(price) ? 20000 : price,
+        stock: 20,
+        emoji: emojiMap[cat] || "🍽️",
+        desc
+      });
+      saveState();
+      closeModal();
+      renderMenu();
+      showToast(`Menu "${name}" ditambahkan.`);
+    }
+
+    // PEMBUKUAN PISAH VIEW
+    function setBookTab(tab) {
+      state.bookTab = tab;
+      saveState();
+      renderPembukuanView();
+    }
+
+    function renderPembukuanView() {
+      const salesEntries = state.ledger.filter(x => x.book === "penjualan");
+      const courierEntries = state.ledger.filter(x => x.book === "kurir");
+
+      const salesIn = salesEntries.reduce((s, x) => s + x.credit, 0);
+      const salesOut = salesEntries.reduce((s, x) => s + x.debit, 0);
+      const salesNet = salesIn - salesOut;
+
+      const courierIn = courierEntries.reduce((s, x) => s + x.credit, 0);
+      const courierOut = courierEntries.reduce((s, x) => s + x.debit, 0);
+      const courierNet = courierIn - courierOut;
+
+      document.getElementById("pembukuanKpis").innerHTML = `
+        <div class="kpi-box"><div class="kpi-label">Saldo Bersih Buku Penjualan</div><div class="kpi-val">${formatRp(salesNet)}</div><div class="kpi-note">Masuk ${formatRp(salesIn)} • Keluar ${formatRp(salesOut)}</div></div>
+        <div class="kpi-box"><div class="kpi-label">Saldo Bersih Buku Kurir &amp; Ongkir</div><div class="kpi-val">${formatRp(courierNet)}</div><div class="kpi-note">Masuk ${formatRp(courierIn)} • Keluar ${formatRp(courierOut)}</div></div>
+        <div class="kpi-box"><div class="kpi-label">Total Kas Masuk Gabungan</div><div class="kpi-val">${formatRp(salesIn + courierIn)}</div><div class="kpi-note">Tercatat terpisah per buku</div></div>
+        <div class="kpi-box"><div class="kpi-label">Total Kas Keluar Gabungan</div><div class="kpi-val">${formatRp(salesOut + courierOut)}</div><div class="kpi-note">Bahan dapur + promo + kurir</div></div>
+      `;
+
+      document.getElementById("book1Summary").innerHTML = `
+        <div>• Pemasukan Makanan &amp; Minuman: <strong>${formatRp(salesIn)}</strong></div>
+        <div>• Pengeluaran Bahan Baku &amp; Diskon Promo: <strong>${formatRp(salesOut)}</strong></div>
+        <div style="margin-top:6px;">• Laba/Saldo Kas Dapur: <strong style="color:#c2410c;">${formatRp(salesNet)}</strong></div>
+      `;
+
+      document.getElementById("book2Summary").innerHTML = `
+        <div>• Penerimaan Ongkir (Kurir Toko &amp; Ojol): <strong>${formatRp(courierIn)}</strong></div>
+        <div>• Pembayaran Mitra Ojol &amp; Operasional Kurir Toko: <strong>${formatRp(courierOut)}</strong></div>
+        <div style="margin-top:6px;">• Saldo Kas Pengiriman Terpisah: <strong style="color:#1d4ed8;">${formatRp(courierNet)}</strong></div>
+      `;
+
+      const filtered = state.ledger.filter(x => state.bookTab === "all" || x.book === state.bookTab);
+      document.getElementById("pembukuanTable").innerHTML = filtered.map(x => `
+        <tr>
+          <td>${x.date}</td>
+          <td><strong>${x.ref}</strong></td>
+          <td><span class="status-pill ${x.book === "penjualan" ? "st-orange" : "st-blue"}">${x.book === "penjualan" ? "Penjualan & Dapur" : "Kurir & Ongkir"}</span></td>
+          <td>${x.desc}</td>
+          <td>${x.method}</td>
+          <td style="color:#15803d;font-weight:700;">${x.credit ? formatRp(x.credit) : "-"}</td>
+          <td style="color:#b91c1c;font-weight:700;">${x.debit ? formatRp(x.debit) : "-"}</td>
+        </tr>
+      `).join("");
+    }
+
+    function addDummyExpense() {
+      openModal("+ Catat Pengeluaran Kas Terpisah", `
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <select id="expBook">
+            <option value="penjualan">Buku 1 — Penjualan &amp; Dapur (Bahan Baku / Kemasan)</option>
+            <option value="kurir">Buku 2 — Kurir &amp; Ongkir (BBM Driver / Talangan Ojol)</option>
+          </select>
+          <input id="expDesc" type="text" placeholder="Keterangan pengeluaran" value="Pembelian gas &amp; kotak makan kraft" />
+          <input id="expAmount" type="number" placeholder="Nominal (Rp)" value="22000" />
+          <button class="btn-primary" onclick="saveExpense()">Simpan ke Buku Kas</button>
+        </div>
+      `);
+    }
+
+    function saveExpense() {
+      const book = document.getElementById("expBook").value;
+      const desc = (document.getElementById("expDesc").value || "Pengeluaran operasional").trim();
+      const amount = Math.max(1000, parseInt(document.getElementById("expAmount").value || "10000", 10));
+      state.ledger.unshift({
+        date: "01 Des 2026",
+        ref: "JRN-" + Math.floor(100 + Math.random() * 899),
+        book,
+        desc,
+        method: "Kas Tunai",
+        credit: 0,
+        debit: amount
+      });
+      saveState();
+      closeModal();
+      renderPembukuanView();
+      showToast(`Pengeluaran ${formatRp(amount)} dicatat ke buku ${book}.`);
+    }
+
+    // DRIVER TOKO & OJOL VIEW
+    function renderDriverView() {
+      const sel = document.getElementById("driverSelectOrder");
+      sel.innerHTML = state.orders.map(o => `
+        <option value="${o.id}" ${o.id === state.selectedOrderId ? "selected" : ""}>${o.id} — ${o.courierType} (${o.customer})</option>
+      `).join("");
+
+      const order = state.orders.find(o => o.id === sel.value) || state.orders[0];
+      state.selectedOrderId = order.id;
+      saveState();
+
+      const pt = getGpsPoint(order);
+      document.getElementById("driverTrackingContent").innerHTML = `
+        <div class="route-map">
+          ${buildOjolMotorCardHtml(order, pt)}
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>${order.id} • ${order.courierType}</strong>
+            <span class="status-pill st-green">${order.progress}% Terkirim</span>
+          </div>
+          ${buildGojekLiveMapHtml(order, pt, buildGoogleMapsExternalUrl(order))}
+          <p style="font-size:13px;"><strong>Kurir:</strong> ${order.courierName} (${order.plateOrCode})</p>
+          <p style="font-size:13px;"><strong>Koordinat GPS:</strong> ${pt.lat}, ${pt.lng} • <strong>Kecepatan:</strong> ${pt.speedKmh} km/jam</p>
+          <p style="font-size:13px;"><strong>Posisi Live:</strong> ${order.coords}</p>
+          <p style="font-size:13px;"><strong>Tujuan Pelanggan:</strong> ${order.customer} — ${order.address}</p>
+          <ul class="step-list" style="margin-top:12px;">
+            ${order.steps.map(s => `
+              <li class="step-item ${s.done ? "done" : ""}">
+                <span>${s.done ? "✅" : "⏳"}</span>
+                <span>${s.label}</span>
+              </li>
+            `).join("")}
+          </ul>
+        </div>
+        <div class="kpi-box" style="background:#fff;">
+          <h3 style="font-size:15px;font-weight:800;margin-bottom:8px;">Panduan Akses Tracking Pelanggan &amp; Ojol</h3>
+          <p style="font-size:12.5px;color:#475569;margin-bottom:10px;">
+            • <strong>Pelanggan</strong> melihat estimasi waktu tiba, status tahapan masak hingga pengantaran, dan posisi kurir.<br/>
+            • <strong>Ojol (GoSend / GrabExpress) &amp; Driver Toko</strong> memiliki pembaruan progres rute, kode mitra/plat kendaraan, serta tombol majukan posisi tracking secara langsung.
+          </p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-secondary" onclick="openTrackingModal('pelanggan')">Lihat Tampilan Pelanggan</button>
+            <button class="btn-secondary" onclick="openTrackingModal('ojol')">Lihat Tampilan Ojol</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function advanceDeliveryProgress() {
+      const order = state.orders.find(o => o.id === state.selectedOrderId) || state.orders[0];
+      simulateNextStep(order.id, state.role === "driver" ? "ojol" : "pelanggan");
+    }
+
+    function renderPelangganOrders() {
+      const tbody = document.getElementById("pelangganOrdersTable");
+      tbody.innerHTML = state.orders.map(o => {
+        const total = Math.max(0, o.foodSubtotal - o.discount + o.shippingFee);
+        return `
+          <tr>
+            <td><strong>${o.id}</strong></td>
+            <td>${o.itemsText}</td>
+            <td><div><strong>${o.courierType}</strong></div><div style="font-size:11.5px;color:#64748b;">${o.courierName}</div></td>
+            <td><strong>${formatRp(total)}</strong> (${o.paymentMethod})</td>
+            <td><span class="status-pill ${o.progress === 100 ? "st-green" : "st-blue"}">${o.status}</span></td>
+            <td>
+              <button class="btn-secondary" onclick="state.selectedOrderId='${o.id}';renderCountdown();openTrackingModal('pelanggan')">Lacak</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function updateBadges() {
+      const cartQty = state.cart.reduce((s, c) => s + c.qty, 0);
+      document.getElementById("cartCountBadge").textContent = cartQty;
+      document.getElementById("pelangganOrdersBadge").textContent = state.orders.length;
+      document.getElementById("adminOrdersBadge").textContent = state.orders.length;
+      document.getElementById("trackCountBadge").textContent = state.orders.filter(o => o.progress < 100).length;
+      document.getElementById("driverBadge").textContent = state.orders.filter(o => o.progress < 100).length;
+    }
+
+    function openModal(title, bodyHtml) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").innerHTML = bodyHtml;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === "modalBackdrop") closeModal();
+    }
+
+    function renderRoleView() {
+      if (state.role === "admin") renderAdminView();
+      else if (state.role === "pembukuan") renderPembukuanView();
+      else if (state.role === "driver") renderDriverView();
+      else renderPelangganOrders();
+    }
+
+    function renderAll() {
+      document.getElementById("distanceSlider").value = state.distanceKm;
+      setWeather(state.weather);
+      setCategory(state.category);
+      updateBadges();
+      renderCountdown();
+      renderMenu();
+      renderPelangganOrders();
+      renderRoleView();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
